@@ -2,122 +2,80 @@
 title: virtualization
 ---
 
-# Virtualization
-
-Keywords: virtual machine, VM, CT, LXC
-
-## Snapshot on Fedora btrfs
+Create new virtual disk image
 
 ```sh
-cp --reflink=always /var/lib/libvirt/images/your-vm.qcow2 /var/lib/libvirt/images/your-vm-backup.qcow2
-# now to roll back, remove your-vm.qcow2 or rename it to something else to keep then run
-cp --reflink=always /var/lib/libvirt/images/your-vm-backup.qcow2 /var/lib/libvirt/images/your-vm.qcow2
+# use QCOW2
+qemu-img create -f qcow2 f45g.qcow2 40G
+
+# use raw
+truncate -s 40G f45g.raw
 ```
 
-## Setup
+## Use qemu-system-x86_64
+
+https://www.qemu.org/docs/master/system/invocation.html \
+https://manpages.debian.org/testing/qemu-system-x86/qemu-system-x86_64
 
 ```sh
-sudo dnf install virt-manager
-sudo usermod -aG libvirt $USER
+qemu-system-x86_64 -enable-kvm \
+-cpu host \
+-boot menu=on \
+-device virtio-vga-gl \
+-display sdl,gl=on \
+\
+-smp 4 -m 6G \
+-cdrom ./Fedora-Workstation-Live-45-1.4.x86_64.iso \
+-drive file=f45g.raw,format=raw,if=virtio,aio=io_uring,cache=none,discard=unmap \
+\
+-nic bridge,br=shared-102-br,model=virtio-net-pci
+# nano /etc/qemu/bridge.conf # allow shared-102-br
 
-# reboot or run the following commands
-sudo systemctl start virtqemud
-sudo systemctl start virtstoraged
-sudo systemctl start virtnetworkd
-sudo virsh net-list --all
-```
-
-```sh
-# File/Add Connection..., Hypervisor: QEMU/KVM user session
-# ~/.local/share/libvirt/images
-# ~/.config/libvirt
-```
-
-If use custom path (other than `/var/lib/libvirt/images`) for images on Fedora, run this:
-
-```sh
-# add rule
-sudo semanage fcontext -a -t virt_image_t '/mnt/data/vm-images(/.*)?'
-# verify rule
-sudo semanage fcontext -l | grep /mnt/data/vm-images
-
-# trigger a relabel for existing files
-# run this at least once for the dir itself
-sudo restorecon -Rv /mnt/data/vm-images
-
-# verify labels
-ls -laZ /mnt/data/vm-images
-ls -ldZ /mnt/data/vm-images # directory itself
-```
-
-## Usage
-
-### Create new VM
-
-Check networking by `sudo virsh net-list --all`.
-Move ISOs to `/var/lib/libvirt/images` before using them.
-
-## Storage
-
-### Expand VM disk, linux disk
-
-On the host
-
-```sh
-virsh shutdown tmt-vm-d12
-
-DISK=/var/lib/libvirt/images/tmt-vm-d12.qcow2
-# sudo qemu-img info $DISK
-sudo qemu-img resize $DISK 128G
-# sudo qemu-img info $DISK
-
-virsh start tmt-vm-d12
+-cdrom ./Fedora-KDE-Desktop-Live-45-1.4.x86_64.iso \
 
 ```
 
-Inside the VM
+Network options: `-nic bridge,br=shared-102-br` for windows
+
+Block device options: `-drive` = `-blockdev`+ `-device`
+
+Display options:
+
+- `-display sdl,gl=on`:
+  - VMs responds to window resizing
+  - `Ctrl+Alt+F` to fullscreen
+- `-display spice-app`: requires package `spice-gtk-tools` or `virt-viewer`. `,gl=on` seems not doing anything.
+- `-display vnc=:0`:
+  - TigerVNC Viewer is resizable and sharp.
+  - Remote Viewer (virt-viewer) is resizable but blurry.
+  - KRDC is sharp but not resizable, has no cursor problem.
+
+## Use virsh
+
+https://docs.fedoraproject.org/en-US/quick-docs/virtualization-getting-started/
 
 ```sh
-sudo fdisk /dev/vda
-### run these
-d        # delete partition 2
-n        # new partition 2
-<Enter>  # default for start (MUST be the same as old start!)
-<Enter>  # default for end (use full disk)
-<No>     # Keep ext4 signature
-w        # write changes
-###
-sudo reboot
+sudo virt-install \
+  --name myvm \
+  --memory 2048 \
+  --vcpus 2 \
+  --disk size=2 \
+  --os-variant win10 \
+  --machine pc \
+  --pxe \
+  --print-xml > myvm.xml
+#  --noautoconsole
+#  --machine pc # is alias of i440fx
+sudo virsh define myvm.xml
+sudo virsh start myvm
 
-sudo resize2fs /dev/vda2
-df -h / # verify
+sudo virsh shutdown myvm   # graceful
+sudo virsh destroy myvm    # force off
 ```
 
-## Snapshot
+## Use virt-manager
 
-Use external
+For virt-manager GUI:
 
-## Networking
-
-```sh
-sudo virsh net-list --all
-
-sudo virsh net-start default
-# sudo virsh net-destroy default
-
-sudo virsh net-autostart default
-# sudo virsh net-autostart default --disable
-```
-
-## autostart VM
-
-`Virtual Machine Manager` > Double-click the VM
-`View` > `Details` > `Boot Options` (left-hand sidebar) > Start on boot > Switch tab to apply
-
-Or
-
-```sh
-# virsh list --all
-virsh autostart vm-name
-# virsh list --all --autostart
-```
+- Video Virtio: check 3D acceleration
+- Display Spice: Listen type: None, check OpenGL
