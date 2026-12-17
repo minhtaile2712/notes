@@ -2,66 +2,18 @@
 title: Fedora
 ---
 
-## To-dos
+This reference tells about what to do to accomplish a task on Fedora KDE.
 
 - For dual-boot Fedora Gnome and KDE, first installation must be ext4.
 - See battery percentage: `cat /sys/class/power_supply/BAT0/capacity`.
 
 ```sh
-flatpak remote-delete fedora # prevent Discover from hanging
-URL=https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --if-not-exists --user flathub $URL
-# flatpak remotes # check
-
-# Configure parallel download
-sudo dnf config-manager setopt max_parallel_downloads=10
-# cat /etc/dnf/dnf.conf # check
-
-# Remove LibreOffice suite
-sudo dnf remove 'libreoffice*' -y
-
-sudo systemctl enable --now sshd
-# systemctl status sshd # check
-
 # Expand live session storage
 sudo mount -o remount,size=8G /run
 # df -h /run # check
 ```
 
-### Change taskbar behavior
-
-- Right-click any icon in the task bar, select `Configure Icons-Only Task Manager...`.
-- On the left nav bar, select `Behavior`.
-- At `Clicking grouped task`, select `Shows small window previews`, select `OK`.
-
 ## How-tos
-
-### Add swap
-
-- Open the pre-installed application `KDE Partition Manager`.
-- On the left pane `Devices`, select the correct boot disk.
-- On the right pane with partition list, identify the correct partition.
-  It's by default the last partition whose `Type` is `btrfs` and `Label` is `fedora`.
-- Right-click on it, choose `Resize/Move`, edit `Size` so that
-  `Free space after` is at least as big as RAM size. Select `OK`.
-- Right-click `unallocated` space, select `New`,
-  at `File system` choose `linuxswap`. Select `OK`.
-- Select `Apply` button to apply changes.
-- Reboot for the system to use the new swap partition.
-
-### Enable Hibernate
-
-After [adding swap](#add-swap):
-
-```sh
-# find the UUID of the swap partition
-lsblk -f | grep swap
-
-# enable hibernate
-UUID=7d8c29d9-1eac-4079-845c-63597adb4c62
-sudo grubby --update-kernel=ALL --args="resume=UUID=$UUID"
-sudo dracut -f --regenerate-all
-```
 
 ### Disable swap on zram
 
@@ -80,18 +32,6 @@ reboot
 ```
 
 To check, run `zramctl` or `swapon`.
-
-### Change drag and drop behavior in explorer
-
-Open `System Settings`, select `General Behavior` (under `Workspace`), scroll down to `Drag and Drop` section, at `When dragging files or folders`, choose `Move if on the same device`.
-
-### Disable window highlighting during alt tab
-
-Open `System Settings`, select `Window Management` (under `Apps & Windows`), select `Task Switcher`, uncheck `Show selected window`.
-
-### Disable fading animation
-
-Open `System Settings`, select `Animations` ( under `Appearance & Style`), at `Fading popups`, uncheck `Fade popups in and out`.
 
 ### Restart the taskbar
 

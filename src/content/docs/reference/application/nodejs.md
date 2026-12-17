@@ -7,18 +7,6 @@ title: nodejs
 - `pnpm` is better than `yarn v4`.
 - Listen on privileged ports (0 to 1023): `sudo $(which node) index.js`.
 
-## Installation
-
-```sh
-# sudo apt update && sudo apt install -y unzip
-curl -fsSL https://fnm.vercel.app/install | bash
-fnm install --latest
-
-# sudo apt update && sudo apt install -y libatomic1
-npm i -g npm@latest
-npm i -g pnpm@latest
-```
-
 ## Usage
 
 ### Format strings
@@ -28,14 +16,6 @@ let num = 1;
 let str = num.toString().padStart(4, '0');
 console.log(str);
 // => 0001
-```
-
-### Serve static files
-
-```sh
-npm i -g serve
-cd project-directory
-serve
 ```
 
 ### Tasks

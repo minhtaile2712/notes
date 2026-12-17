@@ -24,6 +24,11 @@ Ctrl+Shift+'(' or ')': New pane
 Shift+Left/Right: Switch tabs
 Ctrl+Shift+Arrows: Switch panes
 
+Scroll Shortcut
+One line up / down Ctrl + Shift + ↑ / ↓
+One page up / down Shift + Page Up / Page Down
+Top / bottom of history Shift + Home / End
+
 ## KWrite
 
 - Settings > Configure KWrite... > Appearance > Borders > Minimap > uncheck "Show minimap"

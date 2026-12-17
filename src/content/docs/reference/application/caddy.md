@@ -14,19 +14,6 @@ title: caddy
 
 ## Installation
 
-### Install on Fedora
-
-```sh
-# https://caddyserver.com/docs/install#fedora-redhat-centos
-sudo dnf copr enable @caddy/caddy -y
-sudo dnf install caddy -y
-sudo systemctl enable --now caddy
-sudo caddy trust
-
-# or just
-sudo dnf install caddy
-```
-
 ### Install on Ubuntu
 
 ```sh
