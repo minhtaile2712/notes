@@ -5,10 +5,8 @@ title: virtualization
 Create new virtual disk image
 
 ```sh
-# use QCOW2
 qemu-img create -f qcow2 f45g.qcow2 40G
-
-# use raw
+# or
 truncate -s 40G f45g.raw
 ```
 
@@ -16,6 +14,8 @@ truncate -s 40G f45g.raw
 
 https://www.qemu.org/docs/master/system/invocation.html \
 https://manpages.debian.org/testing/qemu-system-x86/qemu-system-x86_64
+
+#### Example
 
 ```sh
 qemu-system-x86_64 -enable-kvm \
@@ -25,26 +25,31 @@ qemu-system-x86_64 -enable-kvm \
 -display sdl,gl=on \
 \
 -smp 4 -m 6G \
--cdrom ./Fedora-Workstation-Live-45-1.4.x86_64.iso \
 -drive file=f45g.raw,format=raw,if=virtio,aio=io_uring,cache=none,discard=unmap \
 \
--nic bridge,br=shared-102-br,model=virtio-net-pci
-# nano /etc/qemu/bridge.conf # allow shared-102-br
-
+-nic bridge,br=shared-102-br,model=virtio-net-pci \
+\
+-cdrom ./Fedora-Workstation-Live-45-1.4.x86_64.iso \
 -cdrom ./Fedora-KDE-Desktop-Live-45-1.4.x86_64.iso \
-
 ```
 
-Network options: `-nic bridge,br=shared-102-br` for windows
+#### Network options
 
-Block device options: `-drive` = `-blockdev`+ `-device`
+Requires `nano /etc/qemu/bridge.conf` to have this content `allow shared-102-br`.
 
-Display options:
+For Windows: `-nic bridge,br=shared-102-br`.
+
+#### Block device options
+
+`-drive` = `-blockdev`+ `-device`
+
+#### Display options
 
 - `-display sdl,gl=on`:
-  - VMs responds to window resizing
-  - `Ctrl+Alt+F` to fullscreen
-- `-display spice-app`: requires package `spice-gtk-tools` or `virt-viewer`. `,gl=on` seems not doing anything.
+  - VMs responds to window resizing.
+  - `Ctrl+Alt+F` to fullscreen.
+- `-display spice-app`: requires package `spice-gtk-tools` or `virt-viewer`.
+  `,gl=on` seems not doing anything.
 - `-display vnc=:0`:
   - TigerVNC Viewer is resizable and sharp.
   - Remote Viewer (virt-viewer) is resizable but blurry.
