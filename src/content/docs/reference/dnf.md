@@ -36,12 +36,21 @@ dnf repoquery --whatdepends name
 
 ## Repos
 
-```sh
-sudo dnf config-manager addrepo --from-repofile https://a.b/c.repo # add repo
-sudo rm /etc/yum.repos.d/test.repo # remove repo
+- Repo files moved from `/etc/yum.repos.d/` to `/usr/share/dnf5/repos.d/` from Fedora 45.
+- GPG keys moved from `/etc/pki/rpm-gpg/` to `/usr/share/pki/rpm-gpg/`.
+- `dnf config-manager addrepo` still adds repo files to `/etc/yum.repos.d/`.
+- `fedora-flathub-remote` package provides `flathub` `.conf` file.
+- `fedora-workstation-repositories` package provides `google-chrome`, `steam`, `nvidia-driver` repo files.
+- `sudo fedora-third-party enable` enables them all.
+- `sudo dnf config-manager setopt google-chrome.enabled=1` enable only one.
+  `sudo dnf install google-chrome-stable` then can be run.
+- `dnf config-manager` writes overrides changes to `/etc/dnf/repos.override.d/99-config_manager.repo`.
 
+```sh
+sudo dnf config-manager addrepo --from-repofile https://example.com/test.repo
+sudo rm /etc/yum.repos.d/test.repo
 dnf repo list # list enabled repos
-ls /etc/yum.repos.d/ # list repos files
+ls /usr/share/dnf5/repos.d/ /etc/yum.repos.d/ # list repos files
 ```
 
 ## Packages

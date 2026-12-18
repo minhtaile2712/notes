@@ -19,6 +19,18 @@ Create a new virtual disk image:
 truncate -s 40G f45g.raw
 ```
 
+Prepare network
+
+```sh
+BR=shared-102-br
+nmcli c a type bridge ifname $BR con-name $BR \
+bridge.stp no bridge.forward-delay 0 \
+\
+ipv4.method shared ipv4.addresses 192.168.102.1/24
+
+echo 'allow shared-102-br' | sudo tee -a /etc/qemu/bridge.conf
+```
+
 Install Linux VM:
 
 ```sh

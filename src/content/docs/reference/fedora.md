@@ -131,7 +131,7 @@ sudo grub2-editenv list
   - Cannot detect location in Google Maps site.
 
 ```sh
-flatpak install flathub io.missioncenter.MissionCenter
+flatpak install flathub io.missioncenter.MissionCenter # sudo dnf install nethogs lm_sensors
 flatpak list --app # list installed apps
 flatpak run the.app.id
 flatpak uninstall the.app.id --delete-data # --delete-data ~= rm -r ~/.var/app/the.app.id

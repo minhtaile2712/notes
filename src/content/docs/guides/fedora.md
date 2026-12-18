@@ -28,7 +28,7 @@ Replace the Fedora repository with Flathub:
 
 ```sh
 URL=https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists flathub $URL
+flatpak remote-add --if-not-exists flathub $URL --user
 flatpak remote-delete fedora
 # flatpak remotes # check
 ```
