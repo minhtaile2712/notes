@@ -1,0 +1,207 @@
+---
+title: Fedora
+---
+
+This reference tells about what to do to accomplish a task on Fedora KDE.
+
+- For dual-boot Fedora Gnome and KDE, first installation must be ext4.
+- See battery percentage: `cat /sys/class/power_supply/BAT0/capacity`.
+
+```sh
+# Expand live session storage
+sudo mount -o remount,size=8G /run
+# df -h /run # check
+```
+
+## How-tos
+
+### Disable swap on zram
+
+Temporary:
+
+```sh
+sudo swapoff /dev/zram0
+```
+
+Persistently
+
+```sh
+sudo touch /etc/systemd/zram-generator.conf
+# sudo dnf remove zram-generator-defaults # or
+reboot
+```
+
+To check, run `zramctl` or `swapon`.
+
+### Restart the taskbar
+
+```sh
+kquitapp6 plasmashell; kstart plasmashell 2>/dev/null
+```
+
+### Add taskbar on other monitor
+
+- Right-click the taskbar, select `Show Panel Configuration`.
+- Select `Add Panel`, select `Default Pannel`.
+- Or select `Clone Panel`, choose a position (an arrow) on desired monitor.
+
+## Tips
+
+### Convert hexadecimal to decimal
+
+- With KRunner, press `Alt+Space` or `Alt+F2`, type `0x200`.
+- In terminal, run `echo $((0x200))` or `printf "%d\n" 0x200`.
+
+## Cockpit
+
+```sh
+sudo systemctl enable --now cockpit.socket
+
+# for managing VMs
+sudo dnf install cockpit-machines
+```
+
+## Download Links
+
+- https://fedoraproject.org/torrents/
+- https://mirrormanager.fedoraproject.org/
+
+- https://download.fedoraproject.org/pub/fedora/linux/releases/45/KDE/x86_64/iso/
+  - https://mirror.freedif.org/fedora/fedora/linux/releases/45/KDE/x86_64/iso/Fedora-KDE-Desktop-Live-45-1.4.x86_64.iso 48-52 MBps
+  - https://mirror.twds.com.tw/fedora/fedora/linux/releases/45/KDE/x86_64/iso/Fedora-KDE-Desktop-Live-45-1.4.x86_64.iso 40-50 MBps
+  - https://mirror.nyist.edu.cn/fedora/releases/45/KDE/x86_64/iso/Fedora-KDE-Desktop-Live-45-1.4.x86_64.iso 27-31 MBps
+  - https://mirrors.jlu.edu.cn/fedora/releases/45/KDE/x86_64/iso/Fedora-KDE-Desktop-Live-45-1.4.x86_64.iso 28-30 MBps
+  - https://mirrors.bfsu.edu.cn/fedora/releases/45/KDE/x86_64/iso/Fedora-KDE-Desktop-Live-45-1.4.x86_64.iso 16-20 MBps
+- https://dl.fedoraproject.org/pub/fedora/linux/releases/45/KDE/x86_64/iso/Fedora-KDE-Desktop-Live-45-1.4.x86_64.iso 36-40 MBps
+
+Fedora Rawhide:
+
+- https://download.fedoraproject.org/pub/fedora/linux/development/rawhide/KDE/x86_64/iso/
+  - https://mirror.freedif.org/fedora/fedora/linux/development/rawhide/KDE/x86_64/iso/Fedora-KDE-Desktop-Live-Rawhide-20261021.n.0.x86_64.iso
+- https://dl.fedoraproject.org/pub/fedora/linux/development/rawhide/KDE/x86_64/iso/Fedora-KDE-Desktop-Live-Rawhide-20261021.n.0.x86_64.iso
+
+## Grub
+
+- The GRUB boot menu comes from `/boot/grub2/grub.cfg`.
+- `grub2-mkconfig` uses `/etc/default/grub` and `/etc/grub.d/*` to create it.
+
+```sh
+sudo nano /etc/default/grub
+### upsert these
+# rename default menu entry
+GRUB_DISTRIBUTOR=new-name
+
+# change grub resolution
+GRUB_TERMINAL_OUTPUT=gfxterm
+GRUB_GFXMODE=1366x854,auto
+
+# save default boot
+GRUB_DEFAULT=saved
+GRUB_SAVEDEFAULT=true
+###
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+```
+
+One time boot
+
+```sh
+# Find available entries (use them without .conf)
+sudo ls /boot/loader/entries/
+
+# One-time (reverts after that boot)
+sudo grub2-reboot 2 # by number (0-based order): boots the 3rd entry
+sudo grub2-reboot "example-gnu-linux" # by name
+sudo grub2-reboot "uefi-firmware" # by id
+# sudo systemctl reboot --firmware-setup
+
+# Persistent (stays until changed)
+sudo grub2-set-default 2
+sudo grub2-set-default "example-gnu-linux"
+
+# Verify what's queued
+sudo grub2-editenv list
+# shows: saved_entry=example-gnu-linux
+# or:    next_entry=example-gnu-linux
+```
+
+## Flatpak
+
+- Google Chrome Flatpak has some limitations:
+  - Need Flatseal for "app" permissions.
+  - Cannot detect location in Google Maps site.
+
+```sh
+flatpak remote-ls flathub --app # list all app, heavy
+
+flatpak install flathub io.missioncenter.MissionCenter # sudo dnf install nethogs lm_sensors
+flatpak list --app # list installed apps
+flatpak run the.app.id
+flatpak uninstall the.app.id --delete-data # --delete-data ~= rm -r ~/.var/app/the.app.id
+```
+
+## Checksum
+
+- `fedora.pgp` and Ubuntu's `SHA256SUMS.gpg` is text (ASCII-armored).
+- `fedora.gpg` is binary (raw).
+- `gpgv` expects binary. Dearmor with `gpg --dearmor < fedora.pgp > fedora-binary.gpg`.
+- Get SHA256 checksum of a file: `sha256sum ./file-name.iso`.
+- Get SHA256 checksum for all: `sha256sum --ignore-missing -c checksums.txt`.
+
+```sh
+wget https://dl.fedoraproject.org/pub/fedora/linux/releases/45/KDE/x86_64/iso/Fedora-KDE-45-1.4-x86_64-CHECKSUM
+
+# optional
+wget https://fedoraproject.org/fedora.gpg # binary
+gpgv --keyring ./fedora.gpg Fedora-KDE-45-1.4-x86_64-CHECKSUM
+
+sha256sum --ignore-missing -c Fedora-KDE-45-1.4-x86_64-CHECKSUM
+```
+
+## Recreate boot entry
+
+```sh
+sudo mount /dev/sdXY /mnt -o subvol=root # mount the btrfs root subvolume
+sudo mount /dev/sdXW /mnt/boot # mount the separate /boot partition
+
+sudo mount --bind /dev /mnt/dev
+sudo mount --bind /proc /mnt/proc
+sudo mount --bind /sys /mnt/sys
+sudo mount --bind /run /mnt/run
+sudo mount --bind /dev/pts /mnt/dev/pts
+
+sudo mount --bind /sys/firmware/efi/efivars /mnt/sys/firmware/efi/efivars
+sudo mount /dev/sdXZ /mnt/boot/efi # mount the new EFI partition
+
+sudo chroot /mnt
+
+# run this inside to check mounts
+findmnt
+
+# run this if UEFI firmware was reset
+efibootmgr --create --disk /dev/nvme0n1 --part 1 --loader "\EFI\fedora\shimx64.efi" --label "Fedora"
+# efibootmgr -v # verify
+
+# run this if re-created EFI partition
+grub2-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=fedora --force
+grub2-mkconfig -o /boot/grub2/grub.cfg
+blkid /dev/sdXN # Find the new UUID of the EFI partition
+nano /etc/fstab # Locate the /boot/efi line and replace the old UUID with the new one
+```
+
+## Boot to text mode (without de)
+
+Boot from your Fedora Live CD.
+
+- At the GRUB boot menu, highlight the option to start Fedora and press e to edit the boot parameters.
+- Locate the line that begins with linux (or linuxefi).
+- Add a space and the number 3 to the very end of that line.
+- Press Ctrl + X to boot.
+
+Username: liveuser
+Password: (Leave blank and press Enter)
+
+## Calculator
+
+- `bc -l`: the `-l` enables decimal support, type `quit` to exit.
+- `python`: type `exit` to exit.
+- `echo $(( 5 + 5 ))`.
