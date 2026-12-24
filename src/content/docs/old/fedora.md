@@ -13,6 +13,8 @@ sudo mount -o remount,size=8G /run
 # df -h /run # check
 ```
 
+Change live session password `sudo passwd "$USER"`
+
 ## How-tos
 
 ### Disable swap on zram

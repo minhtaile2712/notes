@@ -59,4 +59,15 @@ sudo update-ca-trust
 # failed
 # echo 'export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs' >> ~/.bashrc
 # dotnet dev-certs https --check --trust --verbose
+
+# Same content
+FILE=$HOME/.aspnet/dev-certs/trust/aspnetcore-localhost-*.pem
+FILE=/tmp/aspnetcore-localhost.pem
+FILE=/etc/pki/ca-trust/source/anchors/aspnetcore-localhost.pem
+
+ # these return ok!
+SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs openssl verify $FILE
+SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust openssl verify $FILE
+SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs dotnet dev-certs https --check --trust
+SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust dotnet dev-certs https --check --trust
 ```
