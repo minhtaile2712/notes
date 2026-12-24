@@ -54,3 +54,12 @@ code tunnel service uninstall
 | +6         | 299%   | 300%    |
 | +7         | 358%   | 400%    |
 | +8         | 430%   | 400%    |
+
+## Fix OPENGL crash
+
+```sh
+DIR=~/.local/share/applications
+NAME=@(*chrome|*Code).desktop # {*chrome,*Code}.desktop
+cp /usr/share/applications/$NAME $DIR
+sed -i -E 's|^(Exec=[^ ]+)|\1 --ozone-platform=x11|' $DIR/$NAME
+```

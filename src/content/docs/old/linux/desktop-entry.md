@@ -8,8 +8,8 @@ https://specifications.freedesktop.org/desktop-entry/latest/
 https://specifications.freedesktop.org/icon-theme/latest/
 https://specifications.freedesktop.org/basedir/latest/
 
-- `/usr/share/applications/`: `$XDG_DATA_DIRS/applications/`: system.
-- `~/.local/share/applications/`: `$XDG_DATA_HOME/applications/`: user.
+- `/usr/share/applications/`: system.
+- `~/.local/share/applications/`: user.
 
 ## Usage
 
