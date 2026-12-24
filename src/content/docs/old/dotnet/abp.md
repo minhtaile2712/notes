@@ -2,16 +2,17 @@
 title: abp
 ---
 
-# ABP
+## Installation
+
+```sh
+dotnet tool install -g Volo.Abp.Cli # fails on .NET SDK 10
+dotnet tool install -g Volo.Abp.Cli --version 10.*
+```
 
 - `AppMvcTiered522` solution can be created with latest `Volo.Abp.Cli` (`10.7.0` as of 2026-10-08).
   - Fail at `Creating initial migrations` step, require dotnet `6.0.0`.
 
-## ABP CLI
-
-```sh
-dotnet tool install --global Volo.Abp.Cli
-```
+## Usage
 
 Prequisites: node, xdg-open
 
@@ -19,6 +20,7 @@ Prequisites: node, xdg-open
 NAME=AppMvcTiered
 # NAME=AppSingleLayerMvc
 # NAME=AppSingleLayerNoUi
+VERSION="-v 10.7.1"
 # VERSION="-v 5.2.2" # dotnet tool uninstall -g dotnet-ef; dotnet tool install -g dotnet-ef --version 9.*
 TEMPLATE=--tiered
 # TEMPLATE="-t app-nolayers"

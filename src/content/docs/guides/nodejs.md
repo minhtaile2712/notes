@@ -6,7 +6,7 @@ title: Node.js
 
 ```sh
 curl -fsSL https://fnm.vercel.app/install | bash
-fnm install --latest
+fnm install --lts
 ```
 
 ## Use cases

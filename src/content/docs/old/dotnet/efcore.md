@@ -11,7 +11,7 @@ Keywords: efcore, ef core.
 - .NET (C#) data documentation: https://learn.microsoft.com/en-us/ef/dotnet-data/
 
 ```sh
-dotnet tool install --global dotnet-ef # --version 9.*
+dotnet tool install -g dotnet-ef # --version 9.*
 # dotnet tool uninstall -g dotnet-ef
 ```
 
