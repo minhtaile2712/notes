@@ -59,11 +59,15 @@ this-and-everything-after.*
 
 - `sed`: stream editor
 - `-i.bk`: edit the file in place, make backup with suffix `.bk`
-- `-e`: specify the script to be executed
+- `-e`: means "the next argument is a sed script". It's optional with a single script,
+  and useful for running several in one pass `-e "something" -e otherthing"`
   - `s`: indicate a substitution operation
   - `foo=bar`: the pattern to search
   - `foo=baz`: the replacement string
   - `g`: global, all occurrences will be replaced
+- `-E`: extended syntax.
+
+To preview the result without changing any files, replace -i with -n and add p after the g:
 
 ## grep command
 
