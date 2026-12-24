@@ -10,7 +10,7 @@ With GUI: virt-manager
 Install:
 
 ```sh
-sudo dnf install qemu-system-x86
+sudo dnf install -y qemu-system-x86
 ```
 
 Create a new virtual disk image:

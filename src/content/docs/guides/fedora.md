@@ -18,6 +18,7 @@ flatpak install -y io.missioncenter.MissionCenter
 flatpak install -y com.getpostman.Postman
 flatpak install -y io.dbeaver.DBeaverCommunity
 flatpak install -y io.podman_desktop.PodmanDesktop
+flatpak install -y org.qbittorrent.qBittorrent
 flatpak install -y org.onlyoffice.desktopeditors
 sudo dnf remove -y libreoffice*
 ```
