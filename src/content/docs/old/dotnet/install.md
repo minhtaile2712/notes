@@ -49,25 +49,38 @@ rm -rf $DOTNET_ROOT/shared/Microsoft.AspNetCore.App/$RUN
 rm -rf $DOTNET_ROOT/shared/Microsoft.NETCore.App/$RUN
 ```
 
-Solve SSL certificate problem for HTTPS
+## Fix HTTPS
 
 ```sh
-dotnet dev-certs https -ep /tmp/aspnetcore-localhost.pem --format PEM
-sudo install -m 644 /tmp/aspnetcore-localhost.pem /etc/pki/ca-trust/source/anchors
+dotnet dev-certs https --trust
+DEV_CERT_DIR=$HOME/.aspnet/dev-certs/trust
+sudo install -m 644 $DEV_CERT_DIR/*.pem /etc/pki/ca-trust/source/anchors
 sudo update-ca-trust
 
+# Check
+SSL_CERT_DIR=$DEV_CERT_DIR:/etc/pki/tls/certs openssl verify $DEV_CERT_DIR/*.pem
+SSL_CERT_DIR=$DEV_CERT_DIR openssl verify $DEV_CERT_DIR/*.pem
+SSL_CERT_DIR=$DEV_CERT_DIR:/etc/pki/tls/certs dotnet dev-certs https --check --trust
+SSL_CERT_DIR=$DEV_CERT_DIR dotnet dev-certs https --check --trust
+
 # failed
-# echo 'export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs' >> ~/.bashrc
-# dotnet dev-certs https --check --trust --verbose
+export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/usr/lib/ssl/certs
+export SSL_CERT_DIR="$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs"
 
-# Same content
-FILE=$HOME/.aspnet/dev-certs/trust/aspnetcore-localhost-*.pem
-FILE=/tmp/aspnetcore-localhost.pem
-FILE=/etc/pki/ca-trust/source/anchors/aspnetcore-localhost.pem
 
- # these return ok!
-SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs openssl verify $FILE
-SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust openssl verify $FILE
-SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs dotnet dev-certs https --check --trust
-SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust dotnet dev-certs https --check --trust
+# Minh
+export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust
+export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+# export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs
+```
+
+### For Firefox
+
+```sh
+dotnet dev-certs https --trust
+DEV_CERT_DIR=$HOME/.aspnet/dev-certs/trust
+DB="sql:$HOME/.config/mozilla/firefox/njqwk000.default-release"
+certutil -d $DB -A -t "C,," -n aspnetcore -i $DEV_CERT_DIR/*.pem
+# certutil -d "$DB" -L # check
+# certutil -d "$DB" -D -n aspnetcore # undo
 ```
