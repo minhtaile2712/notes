@@ -45,7 +45,7 @@ Import location data
 docker run --rm -i -e PGPASSWORD=CHANGE_ME postgres:15-alpine \
 pg_dump -h pgsql02.dev.tmtco.org -d wionpos_devv3_public -U wionpos_team -aO -Fc -t '"AppCities"' -t '"AppDistricts"' -t '"AppWards"' | \
 docker run --rm -i -e PGPASSWORD="Postgres123" postgres:15-alpine \
-pg_restore -h tmt-f45 -d wionpos_dev_public -U postgres -aO
+pg_restore -h host.docker.internal -d wionpos_dev_public -U postgres -aO
 ```
 
 ## Lỗi phân quyền
