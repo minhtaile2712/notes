@@ -52,31 +52,21 @@ rm -rf $DOTNET_ROOT/shared/Microsoft.NETCore.App/$RUN
 ## Fix HTTPS
 
 ```sh
-# Fix HttpClient
+# Fix dotnet's HttpClient
 dotnet dev-certs https --trust
-
-# Fix Chrome
 DEV_CERT_DIR=$HOME/.aspnet/dev-certs/trust
+# Fix Chrome
 sudo install -m 644 $DEV_CERT_DIR/*.pem /etc/pki/ca-trust/source/anchors
 sudo update-ca-trust
-
 # Fix Firefox
-DEV_CERT_DIR=$HOME/.aspnet/dev-certs/trust
 PF=($HOME/.config/mozilla/firefox/*.default-release)
 certutil -d "sql:$PF" -A -t "C,," -n aspnetcore -i $DEV_CERT_DIR/*.pem
 
-# Fix CLI apps, add this to ~/.bashrc
-export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs
+# Fix CLI apps using OpenSSL
+echo 'export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs' >> ~/.bashrc
 
-# Fix GUI apps, put this in ~/.config/environment.d/dotnet-certs.conf and re-login
-SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs
-```
-
-Check
-
-```sh
-SSL_CERT_DIR=$DEV_CERT_DIR:/etc/pki/tls/certs openssl verify $DEV_CERT_DIR/*.pem
-SSL_CERT_DIR=$DEV_CERT_DIR openssl verify $DEV_CERT_DIR/*.pem
-SSL_CERT_DIR=$DEV_CERT_DIR:/etc/pki/tls/certs dotnet dev-certs https --check --trust
-SSL_CERT_DIR=$DEV_CERT_DIR dotnet dev-certs https --check --trust
+# Fix GUI apps using OpenSSL, need re-login
+DIR=~/.config/environment.d
+mkdir -p $DIR
+echo 'SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs' >> $DIR/dotnet-certs.conf
 ```
