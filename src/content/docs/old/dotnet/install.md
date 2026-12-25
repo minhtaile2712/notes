@@ -52,6 +52,13 @@ rm -rf $DOTNET_ROOT/shared/Microsoft.NETCore.App/$RUN
 ## Fix HTTPS
 
 ```sh
+dotnet tool update -g linux-dev-certs
+dotnet linux-dev-certs install
+```
+
+Or
+
+```sh
 # Fix dotnet's HttpClient
 dotnet dev-certs https --trust
 DEV_CERT_DIR=$HOME/.aspnet/dev-certs/trust
@@ -61,12 +68,15 @@ sudo update-ca-trust
 # Fix Firefox
 PF=($HOME/.config/mozilla/firefox/*.default-release)
 certutil -d "sql:$PF" -A -t "C,," -n aspnetcore -i $DEV_CERT_DIR/*.pem
+# Fix curl
+echo 'export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:'\
+'/etc/pki/tls/certs' >> ~/.bashrc
+```
 
-# Fix CLI apps using OpenSSL
-echo 'export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs' >> ~/.bashrc
+Fix GUI apps
 
-# Fix GUI apps using OpenSSL, need re-login
-DIR=~/.config/environment.d
-mkdir -p $DIR
-echo 'SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs' >> $DIR/dotnet-certs.conf
+```sh
+mkdir -p ~/.config/environment.d
+echo 'SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:'\
+'/etc/pki/tls/certs' >> ~/.config/environment.d/dotnet-certs.conf
 ```
