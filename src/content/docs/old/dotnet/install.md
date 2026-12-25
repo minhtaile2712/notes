@@ -79,8 +79,8 @@ export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 ```sh
 dotnet dev-certs https --trust
 DEV_CERT_DIR=$HOME/.aspnet/dev-certs/trust
-DB="sql:$HOME/.config/mozilla/firefox/njqwk000.default-release"
-certutil -d $DB -A -t "C,," -n aspnetcore -i $DEV_CERT_DIR/*.pem
-# certutil -d "$DB" -L # check
-# certutil -d "$DB" -D -n aspnetcore # undo
+PF=$HOME/.config/mozilla/firefox/*.default-release
+certutil -d "sql:$PF" -A -t "C,," -n aspnetcore -i $DEV_CERT_DIR/*.pem
+# certutil -d "sql:$PF" -L # check
+# certutil -d "sql:$PF" -D -n aspnetcore # undo
 ```
