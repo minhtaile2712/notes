@@ -64,6 +64,12 @@ sudo update-ca-trust
 DEV_CERT_DIR=$HOME/.aspnet/dev-certs/trust
 PF=($HOME/.config/mozilla/firefox/*.default-release)
 certutil -d "sql:$PF" -A -t "C,," -n aspnetcore -i $DEV_CERT_DIR/*.pem
+
+# Fix CLI apps, add this to ~/.bashrc
+export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs
+
+# Fix GUI apps, put this in ~/.config/environment.d/dotnet-certs.conf and re-login
+SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs
 ```
 
 Check
@@ -73,16 +79,4 @@ SSL_CERT_DIR=$DEV_CERT_DIR:/etc/pki/tls/certs openssl verify $DEV_CERT_DIR/*.pem
 SSL_CERT_DIR=$DEV_CERT_DIR openssl verify $DEV_CERT_DIR/*.pem
 SSL_CERT_DIR=$DEV_CERT_DIR:/etc/pki/tls/certs dotnet dev-certs https --check --trust
 SSL_CERT_DIR=$DEV_CERT_DIR dotnet dev-certs https --check --trust
-```
-
-Not tested
-
-```sh
-# Fix curl
-export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/usr/lib/ssl/certs
-export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs # microsoft
-
-# Minh
-export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust
-export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
 ```
