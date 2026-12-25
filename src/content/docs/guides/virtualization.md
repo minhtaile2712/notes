@@ -25,10 +25,12 @@ Prepare network
 BR=shared-102-br
 nmcli c a type bridge ifname $BR con-name $BR \
 bridge.stp no bridge.forward-delay 0 \
-\
 ipv4.method shared ipv4.addresses 192.168.102.1/24
 
-echo 'allow shared-102-br' | sudo tee -a /etc/qemu/bridge.conf
+sudo firewall-cmd --zone=trusted --add-interface=$BR --permanent
+sudo firewall-cmd --reload
+
+echo "allow $BR" | sudo tee -a /etc/qemu/bridge.conf
 ```
 
 Install Linux VM:
