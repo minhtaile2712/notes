@@ -52,35 +52,37 @@ rm -rf $DOTNET_ROOT/shared/Microsoft.NETCore.App/$RUN
 ## Fix HTTPS
 
 ```sh
+# Fix HttpClient
 dotnet dev-certs https --trust
+
+# Fix Chrome
 DEV_CERT_DIR=$HOME/.aspnet/dev-certs/trust
 sudo install -m 644 $DEV_CERT_DIR/*.pem /etc/pki/ca-trust/source/anchors
 sudo update-ca-trust
 
-# Check
+# Fix Firefox
+DEV_CERT_DIR=$HOME/.aspnet/dev-certs/trust
+PF=($HOME/.config/mozilla/firefox/*.default-release)
+certutil -d "sql:$PF" -A -t "C,," -n aspnetcore -i $DEV_CERT_DIR/*.pem
+```
+
+Check
+
+```sh
 SSL_CERT_DIR=$DEV_CERT_DIR:/etc/pki/tls/certs openssl verify $DEV_CERT_DIR/*.pem
 SSL_CERT_DIR=$DEV_CERT_DIR openssl verify $DEV_CERT_DIR/*.pem
 SSL_CERT_DIR=$DEV_CERT_DIR:/etc/pki/tls/certs dotnet dev-certs https --check --trust
 SSL_CERT_DIR=$DEV_CERT_DIR dotnet dev-certs https --check --trust
+```
 
-# failed
+Not tested
+
+```sh
+# Fix curl
 export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/usr/lib/ssl/certs
-export SSL_CERT_DIR="$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs"
-
+export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs # microsoft
 
 # Minh
 export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust
 export SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
-# export SSL_CERT_DIR=$HOME/.aspnet/dev-certs/trust:/etc/pki/tls/certs
-```
-
-### For Firefox
-
-```sh
-dotnet dev-certs https --trust
-DEV_CERT_DIR=$HOME/.aspnet/dev-certs/trust
-PF=($HOME/.config/mozilla/firefox/*.default-release)
-certutil -d "sql:$PF" -A -t "C,," -n aspnetcore -i $DEV_CERT_DIR/*.pem
-# certutil -d "sql:$PF" -L # check
-# certutil -d "sql:$PF" -D -n aspnetcore # undo
 ```
