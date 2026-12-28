@@ -2,7 +2,7 @@
 title: ABP
 ---
 
-Prequisites: `node, postgres, redis`
+Prerequisites: **Node.js**, **Postgres**, **Redis**.
 
 ```sh
 dotnet tool install -g dotnet-ef

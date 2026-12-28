@@ -13,7 +13,9 @@ enabled=1
 gpgcheck=1
 gpgkey=https://packages.microsoft.com/keys/microsoft.asc
 EOF
-sudo dnf install code openssl3-libs
+sudo dnf install code
+
+sudo dnf install openssl3-libs shfmt
 ```
 
 ## Uninstallation

@@ -1,0 +1,22 @@
+---
+title: Podman
+---
+
+import { Code } from '@astrojs/starlight/components';
+import podmanSetup from '/src/snippets/podman-setup.sh?raw';
+
+- `podman` package is pre-installed on Fedora.
+- `podman-docker` package provides `/usr/bin/docker` executable.
+- `podman-compose` package provides `/usr/bin/podman-compose` executable.
+
+## Setup
+
+<Code code={podmanSetup} lang="sh" />
+
+## GUI
+
+```sh
+flatpak install -y io.podman_desktop.PodmanDesktop
+```
+
+On first boot, skip initialization.
