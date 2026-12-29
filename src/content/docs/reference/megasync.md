@@ -1,16 +1,13 @@
 ---
-title: megasync
+title: MEGAsync
 ---
-
-# megasync
 
 Keywords: mega-sync, mega-cmd.
 
 ## Set up sync
 
 ```sh
-wget https://mega.nz/linux/repo/Fedora_45/x86_64/megacmd-Fedora_45.x86_64.rpm &&
-sudo dnf install "$PWD/megacmd-Fedora_45.x86_64.rpm"
+sudo dnf install megacmd
 
 read -rp "email: " EMAIL
 read -srp "password: " PASS; echo
