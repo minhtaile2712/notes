@@ -4,6 +4,7 @@ title: git
 
 # Git
 
+- `git update-ref -d HEAD`: undo the initial commit and keep your files
 - `git show beb3 -- path/to/file`: Displays the commit metadata (author, date, message) followed by the diff.
 - `git diff beb3^ beb3 -- path/to/file`: Displays only the diff.
 - add `-w` flag to ignore whitespace and line endings.
