@@ -4,7 +4,7 @@ title: nodejs
 
 # Node.js
 
-- `pnpm` is better than `yarn v4`.
+- **pnpm** is better than **yarn v4**.
 - Listen on privileged ports (0 to 1023): `sudo $(which node) index.js`.
 
 ## Usage
@@ -45,8 +45,30 @@ async function main() {
 main();
 ```
 
-Delay function
-
 ```js
+// Delay
 const delay = (t) => new Promise((r) => setTimeout(r, t));
+
+// Debounce
+const debounce = (fn, ms) => {
+  let t;
+  return (...args) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...args), ms);
+  };
+};
+
+// Throttle
+const throttle = (fn, ms) => {
+  let last = 0;
+  return (...args) => {
+    if (Date.now() - last >= ms) {
+      last = Date.now();
+      fn(...args);
+    }
+  };
+};
+
+input.addEventListener('input', debounce(search, 300));
+window.addEventListener('scroll', throttle(onScroll, 100));
 ```
