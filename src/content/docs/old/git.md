@@ -43,6 +43,9 @@ git worktree add ../wionpos-check wionposv3/dev
 
 # creates new branch tailm/wionpos-dev from wionposv3/dev and checks it out in ../wionpos-check
 git worktree add ../wionpos-check wionposv3/dev -b tailm/wionpos-dev
+
+# remove a worktree
+git worktree remove ../wionpos-check
 ```
 
 ## Clone

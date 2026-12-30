@@ -54,6 +54,8 @@ git sparse-checkout set --no-cone '/*' \
 '!/front_end/' \
 '!/src/building-blocks/' \
 '!/src/front_end/' \
+'!/src/frameworks/HotChocolate.Data.MongoDb/' \
+'!/src/frameworks/HotChocolate.Types.MongoDb/' \
 '!/src/modules/basic-theme/' \
 '!/src/modules/blob-storing-database/' \
 '!/src/modules/blogging/' \
